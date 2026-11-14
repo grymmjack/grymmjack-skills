@@ -9,6 +9,7 @@
     "./skills/productivity/html-to-pdf",
     "./skills/productivity/find-audio-on-disk",
     "./skills/productivity/open-scratchpad",
-    "./skills/productivity/add-scratchpad-to-workspace"
+    "./skills/productivity/add-scratchpad-to-workspace",
+    "./skills/productivity/artifact-export"
   ]
 }
