@@ -11,7 +11,7 @@ Run a long list of tasks to completion in one unattended stretch, instead of sto
 
 A turn ends when the model emits no tool call. That means "don't stop until done" is an instruction competing against a *structural default* — there is no action to forbid, so the instruction has nothing to grab, and it loses. It loses even harder on a long list, because a 60-task session will be compacted several times and the instruction is summarized away along with the task list itself.
 
-So the enforcement does not live in a prompt. It lives in `~/.claude/hooks/task-loop-guard.sh`, registered on the `Stop` event. That hook fires *after* Claude has decided to stop, counts unchecked boxes in an on-disk checklist, and exits 2 to veto the stop while work remains. Exit 2 on a `Stop` hook means "you may not end this turn," and the hook's stderr becomes Claude's next instructions.
+So the enforcement does not live in a prompt. It lives in `hooks/task-loop-guard.sh` next to this `SKILL.md`, registered on the `Stop` event. That hook fires *after* Claude has decided to stop, counts unchecked boxes in an on-disk checklist, and exits 2 to veto the stop while work remains. Exit 2 on a `Stop` hook means "you may not end this turn," and the hook's stderr becomes Claude's next instructions.
 
 This skill is the ergonomics around that hook: building the checklist, honoring its contract, and triaging the leftovers.
 
@@ -19,10 +19,12 @@ This skill is the ergonomics around that hook: building the checklist, honoring 
 
 **The hook does nothing until the current session is explicitly armed.** Arming is keyed to `$CLAUDE_CODE_SESSION_ID` and pins the checklist's absolute path, so no other session is affected and this one cannot be redirected onto a different list.
 
+In every command below, `<skill-dir>` is this skill's base directory, which Claude Code shows when the skill loads. Write the full path out each time: a shell variable does not survive between Bash calls.
+
 ```bash
-~/.claude/hooks/task-loop-guard.sh --arm .claude/TASKS.md   # or --arm with no path to auto-discover
-~/.claude/hooks/task-loop-guard.sh --status                 # is this session armed? what list?
-~/.claude/hooks/task-loop-guard.sh --disarm                 # stop the loop, this session only
+<skill-dir>/hooks/task-loop-guard.sh --arm .claude/TASKS.md   # or --arm with no path to auto-discover
+<skill-dir>/hooks/task-loop-guard.sh --status                 # is this session armed? what list?
+<skill-dir>/hooks/task-loop-guard.sh --disarm                 # stop the loop, this session only
 ```
 
 **You must run this yourself, via the Bash tool.** `CLAUDE_CODE_SESSION_ID` exists only inside Claude Code's tool environment — a plain terminal (including the VS Code integrated terminal) does not have it, so telling the user to paste these into a shell fails with "no session id". If they need to arm from a terminal, they pass the id explicitly: `--sessions` lists ids by recency, then `--arm <checklist> --session <ID>`.
@@ -38,19 +40,20 @@ Arm it **after** the user has confirmed the checklist and immediately before sta
 If the hook is not registered, nothing loops and the session will quietly stop after one item — the failure is silent, so check before promising unattended behavior.
 
 ```bash
-test -x ~/.claude/hooks/task-loop-guard.sh && echo "hook: present" || echo "hook: MISSING"
+test -x <skill-dir>/hooks/task-loop-guard.sh && echo "hook: present" || echo "hook: MISSING"
 command -v jq >/dev/null && echo "jq: present" || echo "jq: MISSING"
-python3 -c 'import json,pathlib; p=pathlib.Path.home()/".claude/settings.json"; d=json.loads(p.read_text()); print("registered:", any("task-loop-guard" in h.get("command","") for g in d.get("hooks",{}).get("Stop",[]) for h in g.get("hooks",[])))'
+case "<skill-dir>" in */plugins/*) echo "registered: by the grymmjack-skills plugin" ;; *) python3 -c 'import json,pathlib; p=pathlib.Path.home()/".claude/settings.json"; d=json.loads(p.read_text()); print("registered:", any("task-loop-guard" in h.get("command","") for g in d.get("hooks",{}).get("Stop",[]) for h in g.get("hooks",[])))' ;; esac
 ```
 
 - All good → arm it and proceed.
 - `jq` missing → both hooks silently no-op without it (they cannot read the session id from the hook payload). Ask the user to install `jq`.
+- Loaded from the grymmjack-skills plugin (the base directory is under a `plugins/` folder) → the plugin registers both hooks; nothing to install.
 - Hook missing or unregistered → install it, below.
 - Just registered it this session → **it will not take effect until a new session starts.** Claude Code snapshots hooks at startup, so tell the user to restart before relying on the loop; do not claim it is running when it is not.
 
 ### Install
 
-Both hooks ship in the `hooks/` folder next to this `SKILL.md`. Link them into `~/.claude/hooks/`, the path every command in this skill uses:
+Installing the grymmjack-skills plugin registers both hooks for you. Without the plugin (the skill linked into `~/.claude/skills`), link the two hooks from the `hooks/` folder next to this `SKILL.md` into `~/.claude/hooks/`:
 
 ```bash
 mkdir -p ~/.claude/hooks
@@ -101,7 +104,7 @@ Rules that make the loop converge:
 So before any Edit/Write to a checklist, confirm this session owns it:
 
 ```bash
-~/.claude/hooks/task-loop-guard.sh --owns /abs/path/to/TASKS.md   # exit 0 = yours
+<skill-dir>/hooks/task-loop-guard.sh --owns /abs/path/to/TASKS.md   # exit 0 = yours
 ```
 
 - exit 0 → you own the run, proceed.

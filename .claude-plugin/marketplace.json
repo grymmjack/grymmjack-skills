@@ -4,13 +4,25 @@
     "name": "grymmjack"
   },
   "metadata": {
-    "description": "grymmjack's own agent skills."
+    "description": "grymmjack's own agent skills, plus the third-party plugins he uses."
   },
   "plugins": [
     {
       "name": "grymmjack-skills",
       "source": "./",
-      "description": "grymmjack's engineering and productivity skills: task-loop, learn-anything, xmind-mindmap, env-browser, and more."
+      "description": "grymmjack's engineering and productivity skills: task-loop, learn-anything, xmind-mindmap, env-browser, eval-viewer-plus and more, with the task-loop, activity-log and notify hooks."
+    },
+    {
+      "name": "xmind",
+      "source": {
+        "source": "github",
+        "repo": "xmindltd/xmind-cli"
+      },
+      "description": "Xmind Ltd's own plugin (MIT): the xmind-file skill for creating and editing local .xmind files with the xmind CLI.",
+      "skills": [
+        "./skills/xmind-file"
+      ],
+      "strict": false
     }
   ]
 }

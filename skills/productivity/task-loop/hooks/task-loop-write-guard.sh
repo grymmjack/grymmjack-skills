@@ -156,6 +156,8 @@ done
 case " $owners " in *" $sid "*) exit 0 ;; esac           # we own it -> allow
 
 # Someone else is looping on this file. Block, name the owner, offer the outs.
+# The guard sits beside this script (plugin cache, chezmoi link or ~/.claude/hooks).
+guard="$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")" && pwd)/task-loop-guard.sh"
 short=""
 for o in $owners; do short="$short ${o%%-*}"; done
 printf '%s  %s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${sid:0:8}" \
@@ -172,8 +174,8 @@ is how four items got done twice in twenty minutes.
 
   * Something to add to that list? Put it in your reply and let the user relay it.
   * Meant to take over the run? That is the user's call, not yours:
-      ~/.claude/hooks/task-loop-guard.sh --disarm --session $short
-      ~/.claude/hooks/task-loop-guard.sh --arm $target
+      $guard --disarm --session $short
+      $guard --arm $target
   * Need your OWN checklist? Use a different path and arm this session for it.
 
 Tell the user you were blocked and why. Do not work around it.

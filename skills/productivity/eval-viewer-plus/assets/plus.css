@@ -1,0 +1,39 @@
+    /* ==== eval-viewer-plus: Rendered | Source toggle ==== */
+    .output-file-header .hdr-right { display: flex; gap: 0.75rem; align-items: center; }
+    .view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .view-toggle button {
+      font: 500 0.7rem -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 0.2rem 0.6rem; border: 0; background: transparent; color: var(--text-muted); cursor: pointer;
+    }
+    .view-toggle button.active { background: var(--accent); color: #fff; }
+    .md-rendered { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 0.9rem; line-height: 1.55; }
+    .md-rendered h1 { font-size: 1.35rem; margin: 0.4rem 0 0.6rem; }
+    .md-rendered h2 { font-size: 1.1rem; margin: 1.1rem 0 0.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.2rem; }
+    .md-rendered h3 { font-size: 0.98rem; margin: 0.9rem 0 0.3rem; }
+    .md-rendered p, .md-rendered ul, .md-rendered ol { margin: 0.4rem 0; }
+    .md-rendered ul, .md-rendered ol { padding-left: 1.4rem; }
+    .md-rendered code { font-family: 'SF Mono', Menlo, monospace; font-size: 0.8rem; background: var(--bg); padding: 0.05rem 0.3rem; border-radius: 3px; }
+    .md-rendered pre { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.6rem; overflow-x: auto; }
+    .md-rendered pre code { background: none; padding: 0; }
+    .md-rendered table { border-collapse: collapse; margin: 0.6rem 0; font-size: 0.82rem; display: block; overflow-x: auto; }
+    .md-rendered th, .md-rendered td { border: 1px solid var(--border); padding: 0.3rem 0.55rem; text-align: left; vertical-align: top; }
+    .md-rendered th { background: var(--bg); }
+    .md-rendered blockquote { border-left: 3px solid var(--border); margin: 0.5rem 0; padding: 0.1rem 0.8rem; color: var(--text-muted); }
+    .output-file-content iframe.html-frame { width: 100%; height: 80vh; border: 1px solid var(--border); border-radius: 4px; resize: vertical; background: #fff; }
+
+    /* ==== eval-viewer-plus: side-by-side compare ==== */
+    .compare-btn {
+      float: right; text-transform: none; letter-spacing: 0;
+      font: 500 0.72rem -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 0.2rem 0.7rem; border: 1px solid var(--border); border-radius: 4px;
+      background: transparent; color: var(--text-muted); cursor: pointer;
+    }
+    .compare-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .compare-btn:disabled { opacity: 0.4; cursor: default; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+    .compare-col { min-width: 0; }
+    .compare-head {
+      display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.5rem;
+      font: 500 0.75rem -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--text-muted);
+    }
+    @media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr; } }

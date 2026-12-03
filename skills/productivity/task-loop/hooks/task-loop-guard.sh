@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # task-loop-guard.sh — Stop hook: refuse to end the turn while an ARMED session's
 # on-disk checklist still has unchecked boxes and progress is still being made.
-# Ships with the task-loop skill; install into ~/.claude/hooks/. 2026-08-06
+# Ships with the task-loop skill: registered by the grymmjack-skills plugin, or linked into ~/.claude/hooks/. 2026-08-06
 #
 # WHY A HOOK AND NOT A SKILL OR A PROMPT: a turn ends when the model emits no
 # tool call. There is no action to forbid, so no instruction reliably prevents

@@ -1,5 +1,6 @@
 {
   "name": "grymmjack-skills",
+  "description": "grymmjack's engineering and productivity skills, plus the task-loop guards, an lnav activity log and a system-sound notifier.",
   "skills": [
     "./skills/engineering/env-browser",
     "./skills/productivity/task-loop",
@@ -7,9 +8,10 @@
     "./skills/productivity/xmind-mindmap",
     "./skills/productivity/summarize",
     "./skills/productivity/html-to-pdf",
-    "./skills/productivity/find-audio-on-disk",
     "./skills/productivity/open-scratchpad",
     "./skills/productivity/add-scratchpad-to-workspace",
-    "./skills/productivity/artifact-export"
-  ]
+    "./skills/productivity/artifact-export",
+    "./skills/productivity/eval-viewer-plus"
+  ],
+  "hooks": "./hooks/hooks.json"
 }
