@@ -43,6 +43,7 @@
 #   * --disarm                       (surgical: this session only)
 #   * every box checked              (auto-disarms)
 #   * a line containing  loop:off    anywhere in the checklist
+#   * every OPEN item marked ⛔ (waits on a person): stop allowed, still armed
 #   * delete or rename the checklist
 #   * MAX_STALLS consecutive stops with nothing newly checked (anti-spin)
 #   * Esc / Ctrl-C — a user interrupt is not a Stop event, so it always wins
@@ -317,6 +318,22 @@ EOF
   fi
   log_event "$sid" "DISARMED: list complete ($done_ done, $blocked blocked): $tasks"
   rm -f "$state" "$armed" 2>/dev/null || true   # done: auto-disarm
+  exit 0
+fi
+
+# ---- every open item waits on a person -> let the turn end ----------------
+# Open items marked ⛔ (`⛔ **BLOCKED**`, `⛔ **NEEDS RICK**`, ...) wait on
+# someone outside the session. When those are ALL that is left, there is nothing
+# to work: vetoing the stop only pushed Claude into busy-waiting (wait loops that
+# never ended ran for hours, 2026-12-12). Allow the stop WITHOUT disarming and
+# without the boxes being checked; the moment an open item without ⛔ appears,
+# the loop pushes again. Same meaning as `loop:off`, but automatic and honest.
+waiting="$(grep -iE '^[[:space:]]*[-*][[:space:]]+\[[[:space:]]*\]' "$tasks" 2>/dev/null | grep -c '⛔' || true)"
+waiting="${waiting:-0}"
+if [ "$waiting" -ge "$open" ]; then
+  printf '%s %s %s %s\n' "$open" 0 "$wrapped" "$misses" > "$state"
+  [ "$open" != "$prev_open" ] || [ "$stalls" -ne 0 ] && \
+    log_event "$sid" "IDLE: all $open open item(s) wait on a person (⛔), stop allowed, still armed: $tasks"
   exit 0
 fi
 

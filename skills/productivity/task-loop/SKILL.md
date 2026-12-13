@@ -173,6 +173,7 @@ Any one of these ends the loop:
 
 - every box checked
 - add a line containing `loop:off` anywhere in the checklist
+- every open item is marked ⛔ (`⛔ **BLOCKED**`, `⛔ **NEEDS <NAME>**`): the stop is allowed, the run stays armed, and it pushes again as soon as an open item without ⛔ appears — so no `loop:off` is needed just to wait on someone
 - delete or rename the checklist
 - **Esc / Ctrl-C** — a user interrupt is not a `Stop` event, so it always wins
 - three consecutive stops with nothing newly checked: the anti-spin guard stands down on its own (tune with `CLAUDE_TASK_MAX_STALLS`)
