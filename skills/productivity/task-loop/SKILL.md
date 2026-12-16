@@ -167,6 +167,10 @@ Reserve an actual pause for when the user asks for one, or when *nothing left on
 
 When every box is checked and any are `BLOCKED:`, the hook blocks the stop exactly once more and asks for a triage summary. For each blocked item state: what specifically blocked it, the single action that would unblock it, and who has to take that action. Group items that share a root cause — five failures on one missing credential are one problem, not five.
 
+## Handing back
+
+When a run ends, hand it back with [keep-me-up-to-speed](../keep-me-up-to-speed/SKILL.md). For an unattended run, its Handoff item goes in as the last box, so the guard enforces it like any other item.
+
 ## Stopping early
 
 Any one of these ends the loop:

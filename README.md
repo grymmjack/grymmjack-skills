@@ -33,6 +33,7 @@ grymmjack-skills/scripts/link-skills.sh
 ### Productivity
 
 - **[task-loop](./skills/productivity/task-loop/SKILL.md)** — Work a long task list straight through, unattended. It turns the list into an on-disk checklist that a per-session Stop hook enforces, so the agent can't stop until every box is checked. Ships its two hooks in `hooks/`.
+- **[keep-me-up-to-speed](./skills/productivity/keep-me-up-to-speed/SKILL.md)** — Hand work back so I can pick it up in five minutes: tested work, real screenshots, a `HANDOFF.md` entry and a briefing page with a hands-on lab. On sign-off ("going to bed") it queues the work in task-loop with the handoff as the last box, so the guard won't let the run end without it.
 - **[learn-anything](./skills/productivity/learn-anything/SKILL.md)** — Work through a new topic with my "Learn Anything" framework (the 5 Ws, resources, the continuum of learning, mastery) in a stateful per-topic workspace. *User-invoked.*
 - **[xmind-mindmap](./skills/productivity/xmind-mindmap/SKILL.md)** — Turn any topic into a real `.xmind` mind map from a hierarchical topic tree, with optional SVG, PNG, PDF or interactive-HTML renders.
 - **[summarize](./skills/productivity/summarize/SKILL.md)** — Condense a conversation or document into a scannable briefing with emoji-headed bullets, colored status boxes, and a tickable "needs you" checklist.
