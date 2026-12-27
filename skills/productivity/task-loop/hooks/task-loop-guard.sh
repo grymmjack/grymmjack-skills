@@ -381,9 +381,10 @@ Continue now, without asking for confirmation or summarizing progress:
 
 If an item is genuinely blocked, leave its box UNCHECKED (a checked box means
 done), mark it "- [ ] ⛔ **BLOCKED** · <item> ⟵ <specific reason and who owes it>",
-move it below the workable items, and carry on. If nothing left is workable, write
-loop:off into the checklist. Do not stop to report progress mid-list; the
-checklist is the progress report.
+move it below the workable items, and carry on. Once every open item is marked ⛔,
+this hook lets the turn end by itself and stays armed, so do not write loop:off
+for that. Never put ⛔ on an item you can still work. Do not stop to report
+progress mid-list; the checklist is the progress report.
 
 If this checklist is GENERATED from another source of truth, do not hand-edit it:
 close the item in the SOURCE and re-run its generator, or the next regeneration

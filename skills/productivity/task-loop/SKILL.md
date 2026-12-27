@@ -87,7 +87,7 @@ Format is a plain GitHub task list:
 - [ ] one concrete, independently checkable task
 - [ ] the next one
 - [x] already finished — short note on what was done
-- [x] BLOCKED: needs a production credential only you can provision
+- [ ] ⛔ **BLOCKED** · deploy to production ⟵ needs a credential only you can provision
 ```
 
 Rules that make the loop converge:
