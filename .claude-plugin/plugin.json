@@ -1,6 +1,6 @@
 {
   "name": "grymmjack-skills",
-  "description": "grymmjack's engineering and productivity skills, plus the task-loop guards, an lnav activity log and a system-sound notifier.",
+  "description": "grymmjack's engineering and productivity skills, plus the task-loop guards, an opt-in lnav activity log and a system-sound notifier.",
   "skills": [
     "./skills/engineering/env-browser",
     "./skills/productivity/task-loop",

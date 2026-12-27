@@ -1,5 +1,5 @@
 {
-  "description": "grymmjack-skills hooks: task-loop guards, an lnav activity log, and a system-sound notifier.",
+  "description": "grymmjack-skills hooks: task-loop guards, an opt-in lnav activity log, and a system-sound notifier.",
   "hooks": {
     "Stop": [
       {

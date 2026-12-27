@@ -55,7 +55,7 @@ These depend on my own tools and projects. They aren't in the plugin, but `link-
 Installing the plugin also registers these hooks (`hooks/hooks.json`). Each one stays quiet in cloud sessions (`CLAUDE_CODE_REMOTE=true`).
 
 - **task-loop guards** — the Stop and write guards that [task-loop](./skills/productivity/task-loop/SKILL.md) needs. Inert until a session is armed.
-- **[activity-log](./hooks/activity-log.sh)** — logs prompts and Bash/Agent calls to `.claude/activity.log` for reading in lnav.
+- **[activity-log](./hooks/activity-log.sh)** — logs prompts and Bash/Agent calls, with their output, to `.claude/activity.log` in the project for reading in lnav. **Off by default**; set `CLAUDE_ACTIVITY_LOG=1` to turn it on. The log can contain secrets (tokens, `.env` contents), so add `.claude/activity.log` to your gitignore first.
 - **[notify-beep](./hooks/notify-beep.sh)** — a built-in system sound when Claude needs you, finishes, or fails. Set `CLAUDE_NOTIFY_BEEP=0` to turn it off.
 
 ## Also in the marketplace

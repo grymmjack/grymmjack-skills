@@ -10,7 +10,7 @@
     {
       "name": "grymmjack-skills",
       "source": "./",
-      "description": "grymmjack's engineering and productivity skills: task-loop, learn-anything, xmind-mindmap, env-browser, eval-viewer-plus and more, with the task-loop, activity-log and notify hooks."
+      "description": "grymmjack's engineering and productivity skills: task-loop, learn-anything, xmind-mindmap, env-browser, eval-viewer-plus and more, with the task-loop and notify hooks and an opt-in activity log."
     },
     {
       "name": "xmind",

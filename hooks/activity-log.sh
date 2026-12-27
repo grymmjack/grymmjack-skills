@@ -16,6 +16,10 @@
 #   - PostToolUse (Bash|Agent)   logs stdout/stderr/response
 #   - UserPromptSubmit           logs the user's prompt
 #
+# OFF BY DEFAULT. Set CLAUDE_ACTIVITY_LOG=1 to turn it on, e.g. in the "env" object
+# of ~/.claude/settings.json. The log holds your prompts and raw command output,
+# secrets included, inside the project: gitignore .claude/activity.log first.
+#
 # Open with: lnav .claude/activity.log
 # Useful lnav keys:
 #   /regex   search; n / N for next / prev
@@ -27,6 +31,9 @@
 #   t        toggle raw-text view (shows the underlying log bytes)
 
 set -u
+
+# Opt-in: installing the plugin must never start recording on its own.
+[ "${CLAUDE_ACTIVITY_LOG:-0}" = 1 ] || exit 0
 
 # The log is for reading in lnav on your own machine. In a cloud session (claude.ai
 # chats, Claude Code on the web) it would only leave .claude/activity.log in the repo.
