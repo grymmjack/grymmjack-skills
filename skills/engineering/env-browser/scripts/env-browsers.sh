@@ -20,7 +20,7 @@
 # tree with a bat preview. ESC pops level 2 back, ESC on the list quits.
 #
 # Per-ecosystem differences live only in a small backend script (written to
-# /tmp) exposing five sub-commands: list | show <name> | files <name> |
+# a private temp dir) exposing five sub-commands: list | show <name> | files <name> |
 # url <mode> <name> | help <name>. The engine reads the active backend from
 # $PKGBROWSE_BACKEND, so adding an ecosystem is just another backend + a
 # three-line public function.
@@ -51,7 +51,7 @@ _pkgbrowse_batcmd() {
 # URL opener, detached so it survives fzf's execute-silent teardown. Resolves
 # the URL through the active backend ($PKGBROWSE_BACKEND, inherited from env).
 _pkgbrowse_ensure_open() {
-  cat >/tmp/pkgbrowse-open.sh <<'HELPER'
+  cat >"$PKGBROWSE_DIR/pkgbrowse-open.sh" <<'HELPER'
 #!/usr/bin/env bash
 mode="$1"; shift
 name=$(printf '%s' "$*" | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}')
@@ -61,13 +61,13 @@ url=$(bash "$PKGBROWSE_BACKEND" url "$mode" "$name" 2>/dev/null)
 if [ "$(uname)" = "Darwin" ]; then opener=open; else opener=xdg-open; fi
 nohup "$opener" "$url" >/dev/null 2>&1 &
 HELPER
-  chmod +x /tmp/pkgbrowse-open.sh
+  chmod +x "$PKGBROWSE_DIR/pkgbrowse-open.sh"
 }
 
 # Level 2: browse one package's source files with a bat preview. Rows are
 # "<display-path>\t<absolute-path>"; the list shows only the short field.
 _pkgbrowse_ensure_outline() {
-  cat >/tmp/pkgbrowse-outline.sh <<'OUTLINE'
+  cat >"$PKGBROWSE_DIR/pkgbrowse-outline.sh" <<'OUTLINE'
 #!/usr/bin/env bash
 # pkgbrowse outline — a navigable symbol picker for one source file.
 # Extracts classes/functions/methods/vars via universal-ctags, lists them in
@@ -111,7 +111,7 @@ printf '%s\n' "$rows" | fzf \
   --bind "enter:execute(\${EDITOR:-vim} +{1} \"\$PKGBROWSE_OUTLINE_FILE\")" \
   --footer='ENTER edit at line · ESC back to files'
 OUTLINE
-  chmod +x /tmp/pkgbrowse-outline.sh
+  chmod +x "$PKGBROWSE_DIR/pkgbrowse-outline.sh"
 }
 
 _pkgbrowse_files() {
@@ -134,7 +134,7 @@ _pkgbrowse_files() {
     --preview-window='right,70%' \
     --bind "enter:execute(\${EDITOR:-vim} {2})" \
     --bind 'focus:transform-header:echo {2}' \
-    --bind 'ctrl-o:execute(bash /tmp/pkgbrowse-outline.sh {2})' \
+    --bind 'ctrl-o:execute(bash "$PKGBROWSE_DIR/pkgbrowse-outline.sh" {2})' \
     --footer='ENTER edit · Ctrl-O outline · ESC back'
 }
 
@@ -151,11 +151,11 @@ _pkgbrowse_engine() {
       --border-label="$border" \
       --list-label="$listlabel" \
       --preview-label='package info' \
-      --preview "pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); bash "$BK" show \"\$pkg\"" \
+      --preview "pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); bash \"\$PKGBROWSE_BACKEND\" show \"\$pkg\"" \
       --preview-window='right,55%' \
-      --bind "alt-w:execute-silent(/tmp/pkgbrowse-open.sh registry {})" \
-      --bind "alt-d:execute-silent(/tmp/pkgbrowse-open.sh docs {})" \
-      --bind "alt-h:execute(pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); bash "$BK" help \"\$pkg\" | \${PAGER:-less -R})" \
+      --bind "alt-w:execute-silent(\"\$PKGBROWSE_DIR/pkgbrowse-open.sh\" registry {})" \
+      --bind "alt-d:execute-silent(\"\$PKGBROWSE_DIR/pkgbrowse-open.sh\" docs {})" \
+      --bind "alt-h:execute(pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); bash \"\$PKGBROWSE_BACKEND\" help \"\$pkg\" | \${PAGER:-less -R})" \
       --bind 'focus:transform-header:
         line=$(printf "%s" {} | sed "s/\x1b\[[0-9;]*m//g");
         pkg=$(echo "$line" | awk "{print \$1}");
@@ -172,9 +172,13 @@ _pkgbrowse_engine() {
 
 # ── Public functions ─────────────────────────────────────────────────────
 
-nodebrowse() {
+nodebrowse() (
   command -v fzf >/dev/null 2>&1 || { echo "nodebrowse: fzf is required"; return 1; }
   command -v jq  >/dev/null 2>&1 || { echo "nodebrowse: jq is required"; return 1; }
+  # Private per-run directory for the helper scripts; removed when we exit.
+  PKGBROWSE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pkgbrowse.XXXXXX") || return 1
+  export PKGBROWSE_DIR
+  trap 'rm -rf "${PKGBROWSE_DIR:?}"' EXIT
   local root
   if [ "$1" = "-g" ] || [ "$1" = "--global" ]; then
     root=$(npm root -g 2>/dev/null)
@@ -186,50 +190,62 @@ nodebrowse() {
   [ -d "$root" ] || { echo "nodebrowse: no node_modules found (looked at: $root)"; return 1; }
   _node_ensure_backend
   export NODEBROWSE_ROOT="$root"
-  export PKGBROWSE_BACKEND="/tmp/nodebrowse-backend.sh"
+  export PKGBROWSE_BACKEND="$PKGBROWSE_DIR/nodebrowse-backend.sh"
   local scope="global"; [ "$root" = "$PWD/node_modules" ] && scope="./node_modules"
   _pkgbrowse_engine "📦 node — $scope" "npm packages" "npm" "homepage"
-}
+)
 
-rustbrowse() {
+rustbrowse() (
   command -v fzf   >/dev/null 2>&1 || { echo "rustbrowse: fzf is required"; return 1; }
   command -v cargo >/dev/null 2>&1 || { echo "rustbrowse: cargo is required"; return 1; }
-  if ! cargo metadata --format-version 1 >/tmp/rustbrowse-meta.json 2>/tmp/rustbrowse-err.txt; then
+  # Private per-run directory for the helper scripts; removed when we exit.
+  PKGBROWSE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pkgbrowse.XXXXXX") || return 1
+  export PKGBROWSE_DIR
+  trap 'rm -rf "${PKGBROWSE_DIR:?}"' EXIT
+  if ! cargo metadata --format-version 1 >"$PKGBROWSE_DIR/rustbrowse-meta.json" 2>"$PKGBROWSE_DIR/rustbrowse-err.txt"; then
     echo "rustbrowse: could not read cargo metadata (run inside a Cargo project):"
-    cat /tmp/rustbrowse-err.txt
+    cat "$PKGBROWSE_DIR/rustbrowse-err.txt"
     return 1
   fi
   _rust_ensure_backend
-  export RUSTBROWSE_META=/tmp/rustbrowse-meta.json
-  export PKGBROWSE_BACKEND="/tmp/rustbrowse-backend.sh"
+  export RUSTBROWSE_META="$PKGBROWSE_DIR/rustbrowse-meta.json"
+  export PKGBROWSE_BACKEND="$PKGBROWSE_DIR/rustbrowse-backend.sh"
   _pkgbrowse_engine "🦀 rust — $(basename "$PWD")" "crates" "crates.io" "docs.rs"
-}
+)
 
-gobrowse() {
+gobrowse() (
   command -v fzf >/dev/null 2>&1 || { echo "gobrowse: fzf is required"; return 1; }
   command -v go  >/dev/null 2>&1 || { echo "gobrowse: go is required"; return 1; }
   command -v jq  >/dev/null 2>&1 || { echo "gobrowse: jq is required"; return 1; }
-  if ! go list -m -json all 2>/tmp/gobrowse-err.txt | jq -s . >/tmp/gobrowse-meta.json 2>/dev/null || [ ! -s /tmp/gobrowse-meta.json ]; then
+  # Private per-run directory for the helper scripts; removed when we exit.
+  PKGBROWSE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pkgbrowse.XXXXXX") || return 1
+  export PKGBROWSE_DIR
+  trap 'rm -rf "${PKGBROWSE_DIR:?}"' EXIT
+  if ! go list -m -json all 2>"$PKGBROWSE_DIR/gobrowse-err.txt" | jq -s . >"$PKGBROWSE_DIR/gobrowse-meta.json" 2>/dev/null || [ ! -s "$PKGBROWSE_DIR/gobrowse-meta.json" ]; then
     echo "gobrowse: could not list modules (run inside a Go module):"
-    cat /tmp/gobrowse-err.txt
+    cat "$PKGBROWSE_DIR/gobrowse-err.txt"
     return 1
   fi
   _go_ensure_backend
-  export GOBROWSE_META=/tmp/gobrowse-meta.json
-  export PKGBROWSE_BACKEND="/tmp/gobrowse-backend.sh"
+  export GOBROWSE_META="$PKGBROWSE_DIR/gobrowse-meta.json"
+  export PKGBROWSE_BACKEND="$PKGBROWSE_DIR/gobrowse-backend.sh"
   _pkgbrowse_engine "🐹 go — $(basename "$PWD")" "modules" "pkg.go.dev" "pkg.go.dev"
-}
+)
 
-gembrowse() {
+gembrowse() (
   command -v fzf >/dev/null 2>&1 || { echo "gembrowse: fzf is required"; return 1; }
   command -v gem >/dev/null 2>&1 || { echo "gembrowse: gem is required"; return 1; }
+  # Private per-run directory for the helper scripts; removed when we exit.
+  PKGBROWSE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pkgbrowse.XXXXXX") || return 1
+  export PKGBROWSE_DIR
+  trap 'rm -rf "${PKGBROWSE_DIR:?}"' EXIT
   _gem_ensure_backend
-  export PKGBROWSE_BACKEND="/tmp/gembrowse-backend.sh"
+  export PKGBROWSE_BACKEND="$PKGBROWSE_DIR/gembrowse-backend.sh"
   _pkgbrowse_engine "💎 ruby gems" "installed gems" "rubygems" "docs"
-}
+)
 
 _node_ensure_backend() {
-  cat >/tmp/nodebrowse-backend.sh <<'BACKEND'
+  cat >"$PKGBROWSE_DIR/nodebrowse-backend.sh" <<'BACKEND'
 #!/usr/bin/env bash
 # nodebrowse backend. Reads NODEBROWSE_ROOT (a node_modules dir).
 # Sub-commands: list | show <name> | files <name> | url <mode> <name> | help <name>
@@ -294,11 +310,11 @@ case "$cmd" in
     ;;
 esac
 BACKEND
-  chmod +x /tmp/nodebrowse-backend.sh
+  chmod +x "$PKGBROWSE_DIR/nodebrowse-backend.sh"
 }
 
 _rust_ensure_backend() {
-  cat >/tmp/rustbrowse-backend.sh <<'BACKEND'
+  cat >"$PKGBROWSE_DIR/rustbrowse-backend.sh" <<'BACKEND'
 #!/usr/bin/env bash
 # rustbrowse backend. Reads RUSTBROWSE_META (cached `cargo metadata` JSON).
 # Sub-commands: list | show <name> | files <name> | url <mode> <name> | help <name>
@@ -374,11 +390,11 @@ case "$cmd" in
     ;;
 esac
 BACKEND
-  chmod +x /tmp/rustbrowse-backend.sh
+  chmod +x "$PKGBROWSE_DIR/rustbrowse-backend.sh"
 }
 
 _go_ensure_backend() {
-  cat >/tmp/gobrowse-backend.sh <<'BACKEND'
+  cat >"$PKGBROWSE_DIR/gobrowse-backend.sh" <<'BACKEND'
 #!/usr/bin/env bash
 # gobrowse backend. Reads GOBROWSE_META (cached `go list -m -json all | jq -s .`).
 # Sub-commands: list | show <name> | files <name> | url <mode> <name> | help <name>
@@ -439,11 +455,11 @@ case "$cmd" in
     ;;
 esac
 BACKEND
-  chmod +x /tmp/gobrowse-backend.sh
+  chmod +x "$PKGBROWSE_DIR/gobrowse-backend.sh"
 }
 
 _gem_ensure_backend() {
-  cat >/tmp/gembrowse-backend.sh <<'BACKEND'
+  cat >"$PKGBROWSE_DIR/gembrowse-backend.sh" <<'BACKEND'
 #!/usr/bin/env bash
 # gembrowse backend (Ruby gems, global). Sub-commands:
 #   list | show <name> | files <name> | url <mode> <name> | help <name>
@@ -513,5 +529,5 @@ case "$cmd" in
     ;;
 esac
 BACKEND
-  chmod +x /tmp/gembrowse-backend.sh
+  chmod +x "$PKGBROWSE_DIR/gembrowse-backend.sh"
 }

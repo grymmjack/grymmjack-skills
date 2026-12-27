@@ -39,7 +39,7 @@
 #   url <name>  → best docs/homepage URL (for Alt-D)
 #   help <name> → pydoc text for the package's importable top-level module
 _py_ensure_meta() {
-  local helper=/tmp/pybrowse-meta.py
+  local helper="$PKGBROWSE_DIR/pybrowse-meta.py"
   cat >"$helper" <<'PYEOF'
 import sys, os, re
 import importlib.metadata as im
@@ -262,7 +262,7 @@ PYEOF
 # ANSI from the line, takes the first token as the package name, resolves the
 # URL, and hands it to the OS opener fully backgrounded.
 _py_ensure_open() {
-  local helper=/tmp/pybrowse-open.sh
+  local helper="$PKGBROWSE_DIR/pybrowse-open.sh"
   cat >"$helper" <<'PYEOF'
 #!/usr/bin/env bash
 pybin="$1"; mode="$2"; shift 2
@@ -272,7 +272,7 @@ name=$(printf '%s' "$line" | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}')
 if [ "$mode" = "pypi" ]; then
   url="https://pypi.org/project/$name/"
 else
-  url=$("$pybin" /tmp/pybrowse-meta.py url "$name" 2>/dev/null)
+  url=$("$pybin" "$PKGBROWSE_DIR/pybrowse-meta.py" url "$name" 2>/dev/null)
 fi
 [ -z "$url" ] && url="https://pypi.org/project/$name/"
 if [ "$(uname)" = "Darwin" ]; then opener=open; else opener=xdg-open; fi
@@ -296,7 +296,7 @@ _py_batcmd() {
 # Level 2: browse one package's .py source files with a bat preview.
 # ENTER opens the file in $EDITOR; ESC returns to the package list.
 _pkgbrowse_ensure_outline() {
-  cat >/tmp/pkgbrowse-outline.sh <<'OUTLINE'
+  cat >"$PKGBROWSE_DIR/pkgbrowse-outline.sh" <<'OUTLINE'
 #!/usr/bin/env bash
 # pkgbrowse outline — a navigable symbol picker for one source file.
 # Extracts classes/functions/methods/vars via universal-ctags, lists them in
@@ -340,13 +340,13 @@ printf '%s\n' "$rows" | fzf \
   --bind "enter:execute(\${EDITOR:-vim} +{1} \"\$PKGBROWSE_OUTLINE_FILE\")" \
   --footer='ENTER edit at line · ESC back to files'
 OUTLINE
-  chmod +x /tmp/pkgbrowse-outline.sh
+  chmod +x "$PKGBROWSE_DIR/pkgbrowse-outline.sh"
 }
 
 _pybrowse_files() {
   local pybin="$1" pkg="$2"
   local files
-  files=$("$pybin" /tmp/pybrowse-meta.py files "$pkg")
+  files=$("$pybin" "$PKGBROWSE_DIR/pybrowse-meta.py" files "$pkg")
   if [ -z "$files" ]; then
     echo "No .py source files found for $pkg (may be a compiled/namespace package)."
     sleep 1.2
@@ -369,11 +369,11 @@ _pybrowse_files() {
     --preview-window='right,70%' \
     --bind "enter:execute(\${EDITOR:-vim} {2})" \
     --bind 'focus:transform-header:echo {2}' \
-    --bind 'ctrl-o:execute(bash /tmp/pkgbrowse-outline.sh {2})' \
+    --bind 'ctrl-o:execute(bash "$PKGBROWSE_DIR/pkgbrowse-outline.sh" {2})' \
     --footer='ENTER edit · Ctrl-O outline · ESC back'
 }
 
-pybrowse() {
+pybrowse() (
   local pybin="${1:-}"
   if [ -z "$pybin" ]; then
     if command -v python3 >/dev/null 2>&1; then pybin=python3
@@ -383,15 +383,18 @@ pybrowse() {
   if ! command -v fzf >/dev/null 2>&1; then
     echo "pybrowse: fzf is required"; return 1
   fi
+  # Private per-run directory for the helper scripts; removed when we exit.
+  PKGBROWSE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pkgbrowse.XXXXXX") || return 1
+  export PKGBROWSE_DIR
+  trap 'rm -rf "${PKGBROWSE_DIR:?}"' EXIT
   _py_ensure_meta
   _py_ensure_open
 
-  local list_cmd="$pybin /tmp/pybrowse-meta.py list"
   # Outer loop: package list. ENTER drills into the selected package's source
   # (level 2); when that returns we loop back to the list. ESC quits.
   while true; do
     local sel
-    sel=$(eval "$list_cmd" | fzf \
+    sel=$("$pybin" "$PKGBROWSE_DIR/pybrowse-meta.py" list | fzf \
       --style full \
       --ansi \
       --reverse \
@@ -400,11 +403,11 @@ pybrowse() {
       --border-label='🐍 python env browser' \
       --list-label="$($pybin -c 'import sys;print(sys.version.split()[0])' 2>/dev/null | sed 's/^/python /')" \
       --preview-label='package info' \
-      --preview "pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); $pybin /tmp/pybrowse-meta.py show \"\$pkg\"" \
+      --preview "pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); $pybin \"\$PKGBROWSE_DIR/pybrowse-meta.py\" show \"\$pkg\"" \
       --preview-window='right,55%' \
-      --bind "alt-w:execute-silent(/tmp/pybrowse-open.sh $pybin pypi {})" \
-      --bind "alt-d:execute-silent(/tmp/pybrowse-open.sh $pybin docs {})" \
-      --bind "alt-h:execute(pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); $pybin /tmp/pybrowse-meta.py help \"\$pkg\" | \${PAGER:-less -R})" \
+      --bind "alt-w:execute-silent(\"\$PKGBROWSE_DIR/pybrowse-open.sh\" $pybin pypi {})" \
+      --bind "alt-d:execute-silent(\"\$PKGBROWSE_DIR/pybrowse-open.sh\" $pybin docs {})" \
+      --bind "alt-h:execute(pkg=\$(printf '%s' {} | sed 's/\x1b\[[0-9;]*m//g' | awk '{print \$1}'); $pybin \"\$PKGBROWSE_DIR/pybrowse-meta.py\" help \"\$pkg\" | \${PAGER:-less -R})" \
       --bind 'focus:transform-header:
         line=$(printf "%s" {} | sed "s/\x1b\[[0-9;]*m//g");
         pkg=$(echo "$line" | awk "{print \$1}");
@@ -418,5 +421,5 @@ pybrowse() {
     [ -z "$pkg" ] && break
     _pybrowse_files "$pybin" "$pkg"
   done
-}
+)
 

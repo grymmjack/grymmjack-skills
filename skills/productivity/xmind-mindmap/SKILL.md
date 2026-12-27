@@ -83,7 +83,7 @@ tree off one central topic.
 
 ## Building the tree from a teach / learn-anything topic
 
-This skill composes with [`teach`](../teach/SKILL.md) and
+This skill composes with `teach` and
 [`learn-anything`](../learn-anything/SKILL.md): when the user wants a topic
 mapped, turn the workspace into a tree.
 

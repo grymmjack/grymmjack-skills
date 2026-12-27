@@ -7,7 +7,7 @@ argument-hint: "What topic do you want to learn?"
 
 Rick has dropped a topic and wants to _learn_ it his way. This is a stateful, multi-session request: the topic is worked over time, and the state accumulates in a workspace.
 
-This skill is the inverse of [`teach`](../teach/SKILL.md). In `teach`, the agent is the teacher, devising lessons and driving the learner forward. Here **Rick drives** — this is _his_ [Learn Anything framework](https://github.com/grymmjack/learning), and you are his research partner, lab assistant, and coach. You gather what he can't gather as fast, ground every claim in a trusted source, run the practice lab with him, and track where he is — but he sets the direction and the depth.
+This skill is the inverse of `teach`. In `teach`, the agent is the teacher, devising lessons and driving the learner forward. Here **Rick drives** — this is _his_ [Learn Anything framework](https://github.com/grymmjack/learning), and you are his research partner, lab assistant, and coach. You gather what he can't gather as fast, ground every claim in a trusted source, run the practice lab with him, and track where he is — but he sets the direction and the depth.
 
 The framework is a mind map with seven parts (below). It is drawn **top-down but there is no fixed order** — Rick jumps around "as needed, on a whim." Your job is to meet him wherever he is, do the part he's on well, and keep the workspace honest about what's been established and what hasn't.
 
