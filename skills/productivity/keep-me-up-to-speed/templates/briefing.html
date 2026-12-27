@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--muted:#6b6b66;--card:#fff;--line:#e4e2dc;--accent:#2f6fde;--ok:#1f8a4c;--warn:#b7791f;--bad:#c0392b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecebe6;--muted:#9d9b94;--card:#1d1d1b;--line:#2f2e2b;--accent:#7aa7ff}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ecebe6;--muted:#9d9b94;--card:#1d1d1b;--line:#2f2e2b;--accent:#7aa7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:2em 0 .6em;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.status{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:.85rem;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+figure{margin:0 0 16px}
+figure img{max-width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.lab-tag{font-size:.75rem;color:var(--muted)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+code{font-family:ui-monospace,monospace;font-size:.9em}
+ol li,ul li{margin:.3em 0}
+</style>
+</head>
+<body>
+<main>
+  <p class="lab-tag">Briefing · YYYY-MM-DD · <!-- project --></p>
+  <h1><!-- Feature name --></h1>
+  <span class="status ok">✅ Works</span> <!-- or: <span class="status warn">⚠️ Partial</span> / <span class="status bad">❌ Blocked</span> -->
+
+  <h2>TL;DR</h2>
+  <p><!-- 2–3 sentences: what, why, status --></p>
+
+  <h2>See it</h2>
+  <figure>
+    <img src="assets/example.png" alt="">
+    <figcaption><!-- what to notice --></figcaption>
+  </figure>
+
+  <h2>Play with it</h2>
+  <div class="card" id="lab">
+    <p class="lab-tag">Simulation of the real behavior</p>
+    <!-- interactive play-pretend lab goes here -->
+  </div>
+
+  <h2>How it works</h2>
+  <!-- inline SVG or Mermaid diagram, then a few short paragraphs -->
+
+  <h2>Try it for real</h2>
+  <pre><code><!-- exact commands --></code></pre>
+
+  <h2>Decisions &amp; next</h2>
+  <ol><!-- decisions with recommended defaults --></ol>
+  <p><strong>Next:</strong> <!-- the very next step --></p>
+</main>
+<script>
+// lab logic
+</script>
+</body>
+</html>
