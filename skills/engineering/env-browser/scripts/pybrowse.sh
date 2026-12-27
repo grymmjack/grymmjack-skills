@@ -52,7 +52,8 @@ def _dist(name):
 
 def _urls(m):
     """Return (homepage, docs) mined from Home-page + Project-URL."""
-    home = (m["Home-page"] or "").strip()
+    # .get(), not []: since Python 3.15 m["X"] raises KeyError when X is absent.
+    home = (m.get("Home-page") or "").strip()
     docs = ""
     for entry in (m.get_all("Project-URL") or []):
         label, _, u = entry.partition(",")
@@ -69,9 +70,9 @@ def cmd_list():
     rows, seen = [], set()
     for dist in im.distributions():
         try:
-            name = dist.metadata["Name"]
+            name = dist.metadata.get("Name")
             ver = dist.version or "?"
-            summ = (dist.metadata["Summary"] or "").strip().replace("\n", " ")
+            summ = (dist.metadata.get("Summary") or "").strip().replace("\n", " ")
         except Exception:
             continue
         if not name:
@@ -113,13 +114,13 @@ def cmd_show(name):
         print(f"{W}{label:<12}{R}{color}{val}{R}")
     print(f"{W}{m['Name']} {DIM}{d.version}{R}")
     print()
-    line("Summary", (m["Summary"] or "").strip())
+    line("Summary", (m.get("Summary") or "").strip())
     print()
     line("Homepage", home or "(none)", B)
     line("Docs", docs or "(none)", B)
     line("PyPI", f"https://pypi.org/project/{m['Name']}/", B)
-    line("License", (m["License"] or m["License-Expression"] or "").strip()[:60])
-    line("Author", (m["Author"] or m["Author-email"] or "").strip()[:60])
+    line("License", (m.get("License") or m.get("License-Expression") or "").strip()[:60])
+    line("Author", (m.get("Author") or m.get("Author-email") or "").strip()[:60])
     print()
     line("Location", loc)
     if reqs:
